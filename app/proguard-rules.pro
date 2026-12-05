@@ -10,11 +10,11 @@
 # Gson
 -keepattributes Signature
 -keep class com.google.gson.** { *; }
--keep class com.openclaw.assistant.api.** { *; }
+-keep class com.yeongdolee.omjphone.api.** { *; }
 # UpdateChecker uses Gson to deserialize GitHub API response.
 # Without this rule, R8 renames GithubRelease fields in release builds,
 # causing Gson deserialization to fail silently and return null.
--keep class com.openclaw.assistant.utils.GithubRelease { *; }
+-keep class com.yeongdolee.omjphone.utils.GithubRelease { *; }
 
 
 # Google Error Prone Annotations
@@ -59,11 +59,11 @@
 # TTS Providers (multi-provider architecture)
 # These classes are instantiated directly (not via reflection), but keeping them
 # ensures their inner classes and data classes survive R8 in release builds.
--keep interface com.openclaw.assistant.speech.TTSProvider { *; }
--keep class com.openclaw.assistant.speech.TTSState { *; }
--keep class com.openclaw.assistant.speech.TTSState$* { *; }
--keep class com.openclaw.assistant.speech.ElevenLabsProvider { *; }
--keep class com.openclaw.assistant.speech.ElevenLabsProvider$* { *; }
--keep class com.openclaw.assistant.speech.OpenAIProvider { *; }
--keep class com.openclaw.assistant.speech.OpenAIProvider$* { *; }
--keep class com.openclaw.assistant.speech.AndroidTTSProvider { *; }
+-keep interface com.yeongdolee.omjphone.speech.TTSProvider { *; }
+-keep class com.yeongdolee.omjphone.speech.TTSState { *; }
+-keep class com.yeongdolee.omjphone.speech.TTSState$* { *; }
+-keep class com.yeongdolee.omjphone.speech.ElevenLabsProvider { *; }
+-keep class com.yeongdolee.omjphone.speech.ElevenLabsProvider$* { *; }
+-keep class com.yeongdolee.omjphone.speech.OpenAIProvider { *; }
+-keep class com.yeongdolee.omjphone.speech.OpenAIProvider$* { *; }
+-keep class com.yeongdolee.omjphone.speech.AndroidTTSProvider { *; }

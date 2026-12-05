@@ -28,7 +28,7 @@ jobs:
         uses: google-labs-code/jules-invoke@v1
         with:
           prompt: |
-            You are doing a low-risk weekly cleanup pass on OpenClaw Assistant.
+            You are doing a low-risk weekly cleanup pass on OMJ Phone.
 
             Priorities:
             - Remove dead code, stale comments, and small duplications that increase maintenance cost.

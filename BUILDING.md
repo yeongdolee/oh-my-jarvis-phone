@@ -1,4 +1,4 @@
-# Building OpenClaw Assistant
+# Building OMJ Phone
 
 This repository can be built locally without access to the release signing key or production Firebase configuration.
 

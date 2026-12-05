@@ -5,9 +5,9 @@
         android:name="custom.actions.intent.ASK_OPENCLAW"
         app:queryPatterns="@array/ask_openclaw_query_patterns">
         <intent
-            android:action="com.openclaw.assistant.action.ASK_OPENCLAW"
-            android:targetPackage="com.openclaw.assistant"
-            android:targetClass="com.openclaw.assistant.MainActivity">
+            android:action="com.yeongdolee.omjphone.action.ASK_OPENCLAW"
+            android:targetPackage="com.yeongdolee.omjphone"
+            android:targetClass="com.yeongdolee.omjphone.MainActivity">
             <parameter
                 android:name="prompt"
                 android:key="prompt"

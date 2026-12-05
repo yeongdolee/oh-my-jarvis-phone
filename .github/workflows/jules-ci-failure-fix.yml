@@ -85,7 +85,7 @@ jobs:
         uses: google-labs-code/jules-invoke@v1
         with:
           prompt: |
-            You are fixing a failed pull request CI run for OpenClaw Assistant, an Android app written in Kotlin with Jetpack Compose and multiple product flavors.
+            You are fixing a failed pull request CI run for OMJ Phone, an Android app written in Kotlin with Jetpack Compose and multiple product flavors.
 
             Workflow:
             - Name: Build & Check PR

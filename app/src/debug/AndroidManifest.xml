@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <application>
         <activity
-            android:name="com.openclaw.assistant.debug.HermesLiveProbeActivity"
+            android:name="com.yeongdolee.omjphone.debug.HermesLiveProbeActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 

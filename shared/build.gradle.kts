@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.openclaw.assistant.shared"
+    namespace = "com.yeongdolee.omjphone.shared"
     compileSdk = 35
 
     defaultConfig {

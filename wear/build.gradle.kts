@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.openclaw.assistant.wear"
+    namespace = "com.yeongdolee.omjphone.wear"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.openclaw.assistant.wear"
+        applicationId = "com.yeongdolee.omjphone.wear"
         minSdk = 26
         targetSdk = 34
         versionCode = 1

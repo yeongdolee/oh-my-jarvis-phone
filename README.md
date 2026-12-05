@@ -1,8 +1,8 @@
-# WakeHermesClaw for Android 🦞
+# OMJ Phone for Android
 
 > **A native Android voice client for OpenClaw and Hermes Agent.**
 >
-> WakeHermesClaw is the successor to *OpenClaw Assistant*. It keeps every
+> OMJ Phone is a native Android voice client for OpenClaw and Hermes Agent. It keeps every
 > OpenClaw feature you already have — wake word, Voice Overlay, Gateway
 > + HTTP backends, Wear OS, on-device node capabilities, continuous
 > conversation — and adds first-class support for **Hermes Agent** as a
@@ -13,28 +13,28 @@
 > - OpenClaw HTTP (OpenAI-compatible chat)
 > - Hermes API Server (`/v1/chat/completions` streaming + `/v1/runs` Runs API)
 >
-> **Mobile Bridge (optional, off by default).** WakeHermesClaw can expose a
+> **Mobile Bridge (optional, off by default).** OMJ Phone can expose a
 > bearer-token-protected local HTTP service that lets Hermes reach a
 > curated set of Android capabilities. See
 > [`docs/hermes-mobile-bridge.md`](docs/hermes-mobile-bridge.md) and
 > [`integrations/hermes-mobile-bridge/`](integrations/hermes-mobile-bridge/).
 >
-> **Migration.** Existing OpenClaw Assistant installs upgrade in place
-> (`applicationId` unchanged); the first launch silently migrates the
-> previous Gateway / HTTP settings into the new multi-backend repository
-> and marks the existing setup as **Primary**. Wake word, HotwordService,
-> Voice Overlay, Wear OS, and node capabilities continue to target the
-> Primary backend.
+> **Side-by-side install.** OMJ Phone uses package ID
+> `com.yeongdolee.omjphone`, so it installs beside the stock OpenClaw app.
+> Existing settings and data stay with the stock app; they are not migrated.
+>
+> **Backends.** Configure Hermes Agent or OpenClaw in **Settings → Backends**.
+> Existing OpenClaw Gateway installs remain separate.
 >
 > **Hermes setup in 30 seconds.** Run `hermes gateway` with the API
 > server enabled (default port `8642`), bind it to your LAN/VPN,
 > generate an API key, and add it in **Settings → Backends → Add Hermes
-> API Server**. WakeHermesClaw accepts both `http://host:8642` and
+> API Server**. OMJ Phone accepts both `http://host:8642` and
 > `http://host:8642/v1`. Authentication uses `Authorization: Bearer
 > <key>`; the default model name is `hermes-agent`. Connection test
 > calls `GET /v1/models` and falls back to `/health`.
 >
-> **WakeHermesClaw shared agent controls.** The app includes 6-character
+> **OMJ Phone shared agent controls.** The app includes 6-character
 > bridge pairing codes, deep-link setup payloads, multi-endpoint candidates
 > (LAN + VPN + public) raced in parallel on connect, per-capability TTL grants
 > ("approve · 10 min / 1 hour / until revoked") with a destructive-verb
@@ -53,7 +53,7 @@
 
 ---
 
-# OpenClaw Assistant 🦞 (legacy README continues below)
+## Product overview
 ![CI](https://github.com/yuga-hashimoto/OpenClawAssistant/actions/workflows/ci.yml/badge.svg)
 [![Latest Release](https://img.shields.io/github/v/release/yuga-hashimoto/OpenClawAssistant?display_name=tag)](https://github.com/yuga-hashimoto/OpenClawAssistant/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/yuga-hashimoto/OpenClawAssistant)](https://github.com/yuga-hashimoto/OpenClawAssistant/blob/main/LICENSE)
@@ -81,7 +81,7 @@
 ### Demo
 
 <a href="https://x.com/monsterggg/status/2019735968216146043">
-  <img src="https://pbs.twimg.com/ext_tw_video_thumb/2019735943037763584/pu/img/jvM7qUNDl9LBLtu6.jpg" alt="OpenClaw Assistant Demo Video" width="270">
+  <img src="https://pbs.twimg.com/ext_tw_video_thumb/2019735943037763584/pu/img/jvM7qUNDl9LBLtu6.jpg" alt="OMJ Phone Demo Video" width="270">
 </a>
 
 <p><em>Tap the image to watch the full demo video</em></p>
@@ -109,7 +109,7 @@
 
 **Your AI Assistant in Your Pocket** - A self-hosted Android voice assistant for OpenClaw with offline wake word detection, real device actions, and a UI built for everyday use.
 
-### Why OpenClaw Assistant
+### Why OMJ Phone
 
 - **Feels native on Android** - Long press Home, use wake word detection, stream replies, and keep talking in continuous conversation mode
 - **Actually controls your device** - Notifications, camera, contacts, calendar, apps, clipboard, WiFi, screen sharing, and more
@@ -144,7 +144,7 @@ Need the server first? Start with [OpenClaw](https://github.com/openclaw/opencla
 - 🔄 **Continuous Conversation Mode** - Auto-resumes listening after AI response for natural back-and-forth dialogue
 - 🏠 **System Assistant Integration** - Long press Home button to activate via Android VoiceInteractionService
 - 🔃 **Wake Word Sync** - Download wake words configured on the gateway server to your device
-- ⌚ **Wear OS Support** - Use OpenClaw Assistant directly from your smartwatch
+- ⌚ **Wear OS Support** - Use OMJ Phone directly from your smartwatch
 
 #### Chat & AI
 - 💬 **In-App Chat Interface** - Full-featured chat UI with text and voice input, markdown rendering, and message timestamps
@@ -277,7 +277,7 @@ ngrok http 18789
 
 1. Tap "Home Button" card in the app
 2. Or: Device Settings → Apps → Default Apps → Digital Assistant
-3. Select "OpenClaw Assistant"
+3. Select "OMJ Phone"
 4. Long press Home to activate
 
 #### 6. Voice & Node Settings (Optional)
@@ -360,7 +360,7 @@ Bundled third-party binaries and assets are documented in [THIRD_PARTY_LICENSES.
 
 **あなたのAIアシスタントをポケットに** - オフラインのウェイクワード、スマホ操作、Wear OS 連携まで備えた、OpenClaw向けのセルフホスト型 Android 音声アシスタントです。
 
-### OpenClaw Assistant の強み
+### OMJ Phone の強み
 
 - **Android に深く統合** - ホームボタン長押し、ウェイクワード起動、ストリーミング応答、連続会話まで自然につながる
 - **チャット止まりではなく端末を操作できる** - 通知、カメラ、連絡先、カレンダー、アプリ、クリップボード、WiFi、画面共有などに対応
@@ -393,7 +393,7 @@ Bundled third-party binaries and assets are documented in [THIRD_PARTY_LICENSES.
 - 🔄 **連続会話モード** - AI応答後に自動で聞き取り再開、自然な対話フロー
 - 🏠 **システムアシスタント連携** - ホームボタン長押しでAndroid VoiceInteractionService経由で起動
 - 🔃 **ウェイクワード同期** - ゲートウェイサーバーで設定されたウェイクワードをデバイスにダウンロード
-- ⌚ **Wear OSサポート** - スマートウォッチからOpenClaw Assistantを直接利用
+- ⌚ **Wear OSサポート** - スマートウォッチからOMJ Phoneを直接利用
 
 #### チャット・AI
 - 💬 **アプリ内チャットUI** - テキスト＆音声入力対応のフル機能チャット画面、Markdownレンダリング、タイムスタンプ表示
@@ -525,7 +525,7 @@ Chat Completions APIが有効であることを `moltbot.json` で確認：
 
 1. アプリの「Home Button」カードをタップ
 2. または: 端末の設定 → アプリ → デフォルトアプリ → デジタルアシスタント
-3. 「OpenClaw Assistant」を選択
+3. 「OMJ Phone」を選択
 4. ホームボタン長押しで起動可能に
 
 #### 6. 音声・ノード設定（任意）

@@ -86,7 +86,7 @@
     </queries>
 
     <application
-        android:name="com.openclaw.assistant.OpenClawApplication"
+        android:name="com.yeongdolee.omjphone.OpenClawApplication"
         android:allowBackup="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:usesCleartextTraffic="true"
@@ -102,7 +102,7 @@
 
         <!-- Main Activity -->
         <activity
-            android:name="com.openclaw.assistant.MainActivity"
+            android:name="com.yeongdolee.omjphone.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.OpenClawAssistant">
             <meta-data
@@ -116,46 +116,46 @@
 
         <!-- Settings Activity -->
         <activity
-            android:name="com.openclaw.assistant.SettingsActivity"
+            android:name="com.yeongdolee.omjphone.SettingsActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
 
         <!-- Session List Activity -->
         <activity
-            android:name="com.openclaw.assistant.SessionListActivity"
+            android:name="com.yeongdolee.omjphone.SessionListActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
 
         <!-- Chat Activity -->
         <activity
-            android:name="com.openclaw.assistant.ChatActivity"
+            android:name="com.yeongdolee.omjphone.ChatActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
 
-        <!-- WakeHermesClaw multi-backend UI -->
+        <!-- OMJ Phone multi-backend UI -->
         <activity
-            android:name="com.openclaw.assistant.ui.backend.BackendListActivity"
+            android:name="com.yeongdolee.omjphone.ui.backend.BackendListActivity"
             android:label="@string/backends_title"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
         <activity
-            android:name="com.openclaw.assistant.ui.backend.BackendEditorActivity"
+            android:name="com.yeongdolee.omjphone.ui.backend.BackendEditorActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
         <activity
-            android:name="com.openclaw.assistant.ui.bridge.MobileBridgeSettingsActivity"
+            android:name="com.yeongdolee.omjphone.ui.bridge.MobileBridgeSettingsActivity"
             android:label="@string/mobile_bridge_title"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
         <activity
-            android:name="com.openclaw.assistant.ui.setup.AgentVoiceSetupActivity"
+            android:name="com.yeongdolee.omjphone.ui.setup.AgentVoiceSetupActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
-        <!-- Deep-link target for WakeHermesClaw pairing QR codes. Any QR scanner on the
+        <!-- Deep-link target for OMJ Phone pairing QR codes. Any QR scanner on the
              phone (including the stock camera app on modern Android) routes
              agentvoice://setup?... or agentvoice://hermes/setup?... here. -->
         <activity
-            android:name="com.openclaw.assistant.ui.setup.HermesImportActivity"
+            android:name="com.yeongdolee.omjphone.ui.setup.HermesImportActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@style/Theme.OpenClawAssistant">
@@ -168,24 +168,24 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.openclaw.assistant.bridge.BridgeApprovalActivity"
+            android:name="com.yeongdolee.omjphone.bridge.BridgeApprovalActivity"
             android:exported="false"
             android:label="@string/bridge_approval_required"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.OpenClawAssistant" />
         <activity
-            android:name="com.openclaw.assistant.bridge.pairing.BridgePairingActivity"
+            android:name="com.yeongdolee.omjphone.bridge.pairing.BridgePairingActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
         <activity
-            android:name="com.openclaw.assistant.ui.diag.SelfCheckActivity"
+            android:name="com.yeongdolee.omjphone.ui.diag.SelfCheckActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenClawAssistant" />
 
         <!-- Voice Interaction Service (Home button long press) -->
         <service
-            android:name="com.openclaw.assistant.service.OpenClawAssistantService"
+            android:name="com.yeongdolee.omjphone.service.OpenClawAssistantService"
             android:exported="true"
             android:permission="android.permission.BIND_VOICE_INTERACTION">
             <meta-data
@@ -198,12 +198,12 @@
         </service>
 
         <service
-            android:name="com.openclaw.assistant.service.OpenClawAssistantSessionService"
+            android:name="com.yeongdolee.omjphone.service.OpenClawAssistantSessionService"
             android:permission="android.permission.BIND_VOICE_INTERACTION" />
 
         <!-- Recognition Service (Required for VoiceInteraction) -->
         <service
-            android:name="com.openclaw.assistant.service.OpenClawAssistantRecognitionService"
+            android:name="com.yeongdolee.omjphone.service.OpenClawAssistantRecognitionService"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_RECOGNITION_SERVICE">
@@ -214,13 +214,13 @@
 
         <!-- Session Foreground Service (prevents process freeze during conversation) -->
         <service
-            android:name="com.openclaw.assistant.service.SessionForegroundService"
+            android:name="com.yeongdolee.omjphone.service.SessionForegroundService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
         <!-- Hotword Detection Service (Ambient Listening) -->
         <service
-            android:name="com.openclaw.assistant.service.HotwordService"
+            android:name="com.yeongdolee.omjphone.service.HotwordService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
@@ -232,14 +232,14 @@
 
         <!-- Mobile Bridge (optional, opt-in, exposes HTTP API to local agents) -->
         <service
-            android:name="com.openclaw.assistant.bridge.MobileBridgeService"
+            android:name="com.yeongdolee.omjphone.bridge.MobileBridgeService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- WakeHermesClaw Accessibility Bridge — off by default. User must enable
+        <!-- OMJ Phone Accessibility Bridge — off by default. User must enable
              from Settings → Accessibility. -->
         <service
-            android:name="com.openclaw.assistant.bridge.accessibility.AgentVoiceAccessibilityService"
+            android:name="com.yeongdolee.omjphone.bridge.accessibility.AgentVoiceAccessibilityService"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
@@ -253,7 +253,7 @@
 
         <!-- Notification Listener Service -->
         <service
-            android:name="com.openclaw.assistant.service.OpenClawNotificationListenerService"
+            android:name="com.yeongdolee.omjphone.service.OpenClawNotificationListenerService"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
@@ -275,7 +275,7 @@
 
         <!-- Boot Receiver -->
         <receiver
-            android:name="com.openclaw.assistant.receiver.BootReceiver"
+            android:name="com.yeongdolee.omjphone.receiver.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

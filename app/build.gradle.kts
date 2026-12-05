@@ -44,11 +44,11 @@ fun getTagVersionCode(): Int {
 }
 
 android {
-    namespace = "com.openclaw.assistant"
+    namespace = "com.yeongdolee.omjphone"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.openclaw.assistant"
+        applicationId = "com.yeongdolee.omjphone"
         minSdk = 26
         targetSdk = 34
         versionCode = getTagVersionCode()
@@ -157,7 +157,7 @@ androidComponents {
             .forEach { output ->
                 val versionName = output.versionName.orNull ?: "0"
                 val buildType = variant.buildType
-                output.outputFileName = "openclaw-${versionName}-${buildType}.apk"
+                output.outputFileName = "omjphone-${versionName}-${buildType}.apk"
             }
     }
 }
