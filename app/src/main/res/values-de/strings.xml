@@ -129,7 +129,7 @@
 <string name="could_not_open_settings">Die Einstellungen konnten nicht geöffnet werden</string>
 <string name="hotword_started">Wake-Word-Erkennung gestartet</string>
 <string name="hotword_stopped">Wake-Word-Erkennung gestoppt</string>
-<string name="wakeword_requires_connection_error">Bitte konfigurieren Sie eine HTTP-Verbindung in den Einstellungen, bevor Sie Wake Word aktivieren.</string>
+<string name="wakeword_requires_connection_error">Richten Sie unter Einstellungen &gt; Backends ein primäres Backend ein, bevor Sie Wake Word aktivieren.</string>
 <string name="saved">Gespeichert</string>
 <string name="how_to_use">Verwendung</string>
 <string name="got_it">Habe es</string>
@@ -435,10 +435,8 @@ Weitere Informationen finden Sie auf der offiziellen Website von VOICEVOX.</stri
 <string name="http_ignore_ssl_errors">SSL-Zertifikatfehler ignorieren</string>
 <string name="http_ignore_ssl_errors_desc">Selbstsignierte oder ungültige HTTPS-Zertifikate zulassen. Nur in vertrauenswürdigen Netzwerken verwenden.</string>
 <string name="http_ignore_ssl_errors_warning">⚠️ Sicherheitsrisiko: Durch die Deaktivierung der SSL-Überprüfung wird Ihre Verbindung anfällig für Man-in-the-Middle-Angriffe (MITM). Ein Angreifer im selben Netzwerk könnte Ihre Daten abfangen oder manipulieren. Aktivieren Sie dies nur, wenn Sie Ihrem Netzwerk vollständig vertrauen und kein ordnungsgemäßes Zertifikat installieren können.</string>
-<string name="wakeword_connection_type">Sprachsitzungsverbindung</string>
-<string name="wakeword_connection_type_desc">Wählen Sie aus, wie die Sprachsitzung (langes Drücken der Home-Taste) Nachrichten an den Assistenten sendet.</string>
-<string name="wakeword_use_gateway">Gateway</string>
-<string name="wakeword_use_http">HTTP</string>
+<string name="wakeword_connection_type">Sprachsitzungs-Backend</string>
+<string name="wakeword_connection_type_desc">Wake Word, Voice Overlay und fortlaufende Gespräche verwenden immer das primäre Backend.</string>
 <string name="enter_session_name">Geben Sie den Sitzungsnamen ein</string>
 <string name="session_name_optional">Sitzungsname (optional)</string>
 <string name="running_tools">Laufwerkzeuge</string>
@@ -463,6 +461,12 @@ Weitere Informationen finden Sie auf der offiziellen Website von VOICEVOX.</stri
 <string name="setup_guide_welcome_bullet_3">Aktivieren Sie nur die gewünschten Berechtigungen und Funktionen.</string>
 <string name="setup_guide_welcome_bullet_4">Führen Sie zum Abschluss eine echte Verbindungsprüfung durch, bevor Sie die App aufrufen.</string>
 <string name="setup_guide_connection_title">Backend-Verbindung</string>
+<string name="first_run_hermes_title">Mit Hermes Agent verbinden</string>
+<string name="first_run_hermes_description">Geben Sie die LAN-IP und den API-Schlüssel Ihres Hermes-API-Servers ein.</string>
+<string name="first_run_host_label">HOST (LAN-IP)</string>
+<string name="first_run_port_label">PORT</string>
+<string name="first_run_api_key_label">API-Schlüssel (Bearer)</string>
+<string name="first_run_invalid_input">Geben Sie einen gültigen Host, Port und API-Schlüssel ein.</string>
 <string name="setup_guide_connection_guide_title">Rufen Sie den Setup-Code und die Gateway-URL ab</string>
 <string name="setup_guide_connection_guide_cmd_1">Führen Sie diese auf dem Gateway-Host aus:</string>
 <string name="setup_guide_connection_guide_json_desc">„--json“ gibt „setupCode“ und „gatewayUrl“ aus.</string>

@@ -129,7 +129,7 @@
 <string name="could_not_open_settings">सेटिंग्स नहीं खोली जा सकीं</string>
 <string name="hotword_started">वेक वर्ड पहचान प्रारंभ हुई</string>
 <string name="hotword_stopped">वेक वर्ड का पता लगाना बंद हो गया</string>
-<string name="wakeword_requires_connection_error">कृपया वेक वर्ड को सक्षम करने से पहले सेटिंग्स में एक HTTP कनेक्शन कॉन्फ़िगर करें।</string>
+<string name="wakeword_requires_connection_error">Wake Word सक्षम करने से पहले सेटिंग्स &gt; Backends में Primary backend सेट करें।</string>
 <string name="saved">सहेजा गया</string>
 <string name="how_to_use">का उपयोग कैसे करें</string>
 <string name="got_it">समझ गया</string>
@@ -436,10 +436,8 @@
 <string name="http_ignore_ssl_errors">एसएसएल प्रमाणपत्र त्रुटियों पर ध्यान न दें</string>
 <string name="http_ignore_ssl_errors_desc">स्व-हस्ताक्षरित या अमान्य HTTPS प्रमाणपत्रों की अनुमति दें। केवल विश्वसनीय नेटवर्क पर ही उपयोग करें.</string>
 <string name="http_ignore_ssl_errors_warning">⚠️ सुरक्षा जोखिम: एसएसएल सत्यापन को अक्षम करने से आपका कनेक्शन मैन-इन-द-मिडिल (एमआईटीएम) हमलों के प्रति संवेदनशील हो जाता है। उसी नेटवर्क पर कोई हमलावर आपके डेटा को बाधित या छेड़छाड़ कर सकता है। इसे केवल तभी सक्षम करें यदि आपको अपने नेटवर्क पर पूरा भरोसा है और आप उचित प्रमाणपत्र स्थापित नहीं कर सकते हैं।</string>
-<string name="wakeword_connection_type">ध्वनि सत्र कनेक्शन</string>
-<string name="wakeword_connection_type_desc">चुनें कि ध्वनि सत्र (लंबे समय तक होम प्रेस) सहायक को संदेश कैसे भेजता है।</string>
-<string name="wakeword_use_gateway">द्वार</string>
-<string name="wakeword_use_http">HTTP</string>
+<string name="wakeword_connection_type">ध्वनि सत्र बैकएंड</string>
+<string name="wakeword_connection_type_desc">Wake Word, Voice Overlay और लगातार बातचीत हमेशा Primary backend का उपयोग करते हैं।</string>
 <string name="enter_session_name">सत्र का नाम दर्ज करें</string>
 <string name="session_name_optional">सत्र का नाम (वैकल्पिक)</string>
 <string name="running_tools">चलाने के उपकरण</string>
@@ -464,6 +462,12 @@
 <string name="setup_guide_welcome_bullet_3">केवल वही अनुमतियाँ और क्षमताएँ सक्षम करें जो आप चाहते हैं।</string>
 <string name="setup_guide_welcome_bullet_4">ऐप में प्रवेश करने से पहले वास्तविक कनेक्शन जांच के साथ समाप्त करें।</string>
 <string name="setup_guide_connection_title">बैकएंड कनेक्शन सेटअप</string>
+<string name="first_run_hermes_title">Hermes Agent से कनेक्ट करें</string>
+<string name="first_run_hermes_description">अपने Hermes API सर्वर का LAN IP और API key दर्ज करें।</string>
+<string name="first_run_host_label">होस्ट (LAN IP)</string>
+<string name="first_run_port_label">पोर्ट</string>
+<string name="first_run_api_key_label">API कुंजी (Bearer)</string>
+<string name="first_run_invalid_input">मान्य होस्ट, पोर्ट और API कुंजी दर्ज करें।</string>
 <string name="setup_guide_connection_guide_title">सेटअप कोड + गेटवे यूआरएल प्राप्त करें</string>
 <string name="setup_guide_connection_guide_cmd_1">इन्हें गेटवे होस्ट पर चलाएँ:</string>
 <string name="setup_guide_connection_guide_json_desc">`--json` `setupCode` और `gatewayUrl` प्रिंट करता है।</string>

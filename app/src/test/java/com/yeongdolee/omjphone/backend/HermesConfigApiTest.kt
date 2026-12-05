@@ -5,6 +5,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -147,6 +148,48 @@ class HermesConfigApiTest {
         val dashboardRequest = server.takeRequest()
         assertEquals("/api/model/options", dashboardRequest.path)
         assertEquals("session-token", dashboardRequest.getHeader("X-Hermes-Session-Token"))
+    }
+
+    @Test fun `testConnection reports models status and bearer-authenticated model id`() = runBlocking {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("""{"data":[{"id":"hermes-agent"}]}"""),
+        )
+
+        val result = HermesApiServerClient(config()).testConnection()
+        val request = server.takeRequest()
+
+        assertEquals("GET", request.method)
+        assertEquals("/v1/models", request.path)
+        assertEquals("Bearer test-token", request.getHeader("Authorization"))
+        assertTrue(result.ok)
+        assertEquals("HTTP 200 - model hermes-agent", result.message)
+        assertEquals("hermes-agent", result.modelName)
+    }
+
+    @Test fun `testConnection does not fall back to health when models endpoint fails`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(404))
+        server.enqueue(MockResponse().setResponseCode(200))
+
+        val result = HermesApiServerClient(config()).testConnection()
+        val request = server.takeRequest()
+
+        assertEquals("/v1/models", request.path)
+        assertFalse(result.ok)
+        assertEquals("HTTP 404", result.message)
+    }
+
+    @Test fun `testConnection reports unauthorized status`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(401))
+
+        val result = HermesApiServerClient(config()).testConnection()
+        val request = server.takeRequest()
+
+        assertEquals("/v1/models", request.path)
+        assertEquals("Bearer test-token", request.getHeader("Authorization"))
+        assertFalse(result.ok)
+        assertEquals("HTTP 401", result.message)
     }
 
     private fun config() = AgentBackendConfig(

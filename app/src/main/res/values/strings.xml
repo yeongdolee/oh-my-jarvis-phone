@@ -355,7 +355,7 @@
     <string name="could_not_open_settings">Could not open settings</string>
     <string name="hotword_started">Wake Word detection started</string>
     <string name="hotword_stopped">Wake Word detection stopped</string>
-    <string name="wakeword_requires_connection_error">Please configure an OpenClaw connection in Settings before enabling Wake Word.</string>
+    <string name="wakeword_requires_connection_error">Set up a Primary backend in Settings &gt; Backends before enabling Wake Word.</string>
     <string name="saved">Saved</string>
     
     <!-- How to Use -->
@@ -760,10 +760,8 @@
     <string name="http_ignore_ssl_errors">Ignore SSL Certificate Errors</string>
     <string name="http_ignore_ssl_errors_desc">Allow self-signed or invalid HTTPS certificates. Use only on trusted networks.</string>
     <string name="http_ignore_ssl_errors_warning">⚠️ Security Risk: Disabling SSL verification makes your connection vulnerable to man-in-the-middle (MITM) attacks. An attacker on the same network could intercept or tamper with your data. Only enable this if you fully trust your network and cannot install a proper certificate.</string>
-    <string name="wakeword_connection_type">Voice Session Connection</string>
-    <string name="wakeword_connection_type_desc">Choose the backend for voice sessions started without a wake word, such as long-press Home or headset button.</string>
-    <string name="wakeword_use_gateway">OpenClaw</string>
-    <string name="wakeword_use_http">Hermes Agent</string>
+    <string name="wakeword_connection_type">Voice Session Backend</string>
+    <string name="wakeword_connection_type_desc">Wake word, Voice Overlay, and continuous conversation always use the Primary backend.</string>
     <string name="enter_session_name">Enter session name</string>
     <string name="session_name_optional">Session Name (Optional)</string>
     <string name="running_tools">Running tools</string>
@@ -791,6 +789,12 @@
     <string name="setup_guide_welcome_bullet_3">Include LAN or Tailscale endpoints without hand-copying URLs.</string>
     <string name="setup_guide_welcome_bullet_4">Review the configured backends before entering the app.</string>
     <string name="setup_guide_connection_title">Backend Connection</string>
+    <string name="first_run_hermes_title">Connect to Hermes Agent</string>
+    <string name="first_run_hermes_description">Enter the LAN IP and API key for your Hermes API server.</string>
+    <string name="first_run_host_label">HOST (LAN IP)</string>
+    <string name="first_run_port_label">PORT</string>
+    <string name="first_run_api_key_label">API key (Bearer)</string>
+    <string name="first_run_invalid_input">Enter a valid host, port, and API key.</string>
     <string name="setup_guide_connection_guide_title">Get setup code + OpenClaw URL</string>
     <string name="setup_guide_connection_guide_cmd_1">Run these on the OpenClaw host:</string>
     <string name="setup_guide_connection_guide_json_desc">`--json` prints `setupCode` and `gatewayUrl`.</string>

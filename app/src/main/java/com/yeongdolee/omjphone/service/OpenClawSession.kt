@@ -44,7 +44,6 @@ import com.yeongdolee.omjphone.R
 import com.yeongdolee.omjphone.OpenClawApplication
 import com.yeongdolee.omjphone.backend.VoiceBackendSelector
 import com.yeongdolee.omjphone.data.SettingsRepository
-import com.yeongdolee.omjphone.api.OpenClawClient
 import com.yeongdolee.omjphone.speech.SpeechRecognizerManager
 import com.yeongdolee.omjphone.speech.TTSManager
 import com.yeongdolee.omjphone.speech.TTSState
@@ -81,7 +80,6 @@ class OpenClawSession(
 
     private val settings = SettingsRepository.getInstance(context)
     private var sessionArgs: Bundle? = initialSessionArgs
-    private val apiClient = OpenClawClient()
     private lateinit var speechManager: SpeechRecognizerManager
     private lateinit var ttsManager: TTSManager
     
@@ -114,15 +112,13 @@ class OpenClawSession(
     private fun effectiveVoiceTarget(): String {
         return sessionArgs?.getString(OpenClawAssistantService.EXTRA_VOICE_TARGET)
             ?.takeIf { it == SettingsRepository.VOICE_TARGET_OPENCLAW || it == SettingsRepository.VOICE_TARGET_HERMES }
-            ?: if (settings.wakewordConnectionType == SettingsRepository.CONNECTION_TYPE_GATEWAY) {
-                SettingsRepository.VOICE_TARGET_OPENCLAW
-            } else {
-                SettingsRepository.VOICE_TARGET_HERMES
-            }
+            ?: SettingsRepository.VOICE_TARGET_HERMES
     }
 
-    private fun isOpenClawVoiceTarget(): Boolean {
-        return effectiveVoiceTarget() == SettingsRepository.VOICE_TARGET_OPENCLAW
+    private fun isGatewayPrimary(): Boolean {
+        return com.yeongdolee.omjphone.backend.BackendRepository.getInstance(context).backends.value.any {
+            it.enabled && it.isPrimary && it.type == com.yeongdolee.omjphone.backend.BackendType.OPENCLAW_GATEWAY
+        }
     }
 
     // WakeLock to keep CPU alive during voice conversation when screen is off
@@ -255,8 +251,8 @@ class OpenClawSession(
         sendPauseBroadcast()
         
         // SESSION MANAGEMENT
-        if (isOpenClawVoiceTarget()) {
-            // Gateway mode: manage session on the gateway side, not in local DB
+        if (isGatewayPrimary()) {
+            // A Primary Gateway owns the session history.
             val nodeRuntime = (context.applicationContext as OpenClawApplication).nodeRuntime
             if (!settings.resumeLatestSession) {
                 // Start a fresh gateway session with a human-readable label
@@ -290,16 +286,14 @@ class OpenClawSession(
             }
         }
         
-        // Check settings
-        if (!settings.isConfigured()) {
+        if (resolveVoiceSessionBackendId() == null) {
             currentState.value = AssistantState.ERROR
-            errorMessage.value = context.getString(R.string.error_config_required)
-            displayText.value = context.getString(R.string.config_required)
+            errorMessage.value = context.getString(R.string.wakeword_requires_connection_error)
             return
         }
 
-        // For Gateway mode, fail fast if the gateway is not healthy
-        if (isOpenClawVoiceTarget()) {
+        // A Primary Gateway still needs a live NodeRuntime connection.
+        if (isGatewayPrimary()) {
             val nodeRuntime = (context.applicationContext as OpenClawApplication).nodeRuntime
             if (!nodeRuntime.chatHealthOk.value) {
                 currentState.value = AssistantState.ERROR
@@ -570,26 +564,27 @@ class OpenClawSession(
         scope.launch {
             val agentId = settings.defaultAgentId.takeIf { it.isNotBlank() && it != "main" }
             val voiceBackendId = resolveVoiceSessionBackendId()
-            if (!isOpenClawVoiceTarget() && voiceBackendId == null) {
+            if (voiceBackendId == null) {
                 cancelInitialFillerPhrase()
                 cancelWaitPhraseTimer()
                 stopThinkingSound()
                 currentState.value = AssistantState.ERROR
-                errorMessage.value = context.getString(R.string.av_settings_no_hermes)
+                errorMessage.value = context.getString(R.string.wakeword_requires_connection_error)
                 return@launch
             }
-            val primaryReply = try {
-                if (voiceBackendId != null) {
-                    com.yeongdolee.omjphone.backend.PrimaryBackendDispatcher.send(
-                        context = context,
-                        userText = message,
-                        backendId = voiceBackendId,
-                        sessionId = settings.sessionId,
-                        agentId = agentId,
-                    )
-                } else {
-                    null
+            if (!isGatewayPrimary()) {
+                currentSessionId?.let { sessionId ->
+                    chatRepository.addMessage(sessionId, message, isUser = true)
                 }
+            }
+            val primaryReply = try {
+                com.yeongdolee.omjphone.backend.PrimaryBackendDispatcher.send(
+                    context = context,
+                    userText = message,
+                    backendId = voiceBackendId,
+                    sessionId = settings.sessionId,
+                    agentId = agentId,
+                )
             } catch (e: Throwable) {
                 cancelInitialFillerPhrase()
                 cancelWaitPhraseTimer()
@@ -598,73 +593,33 @@ class OpenClawSession(
                 errorMessage.value = e.message ?: context.getString(R.string.error_network)
                 return@launch
             }
-            if (primaryReply != null) {
-                val text = primaryReply.text
-                if (text.isNotBlank()) {
-                    displayText.value = text
-                    handleResponseReceived(text)
-                } else {
-                    cancelInitialFillerPhrase()
-                    stopThinkingSound()
-                    currentState.value = AssistantState.ERROR
-                    errorMessage.value = context.getString(R.string.error_no_response)
-                }
-                return@launch
-            }
-
-            if (!isOpenClawVoiceTarget()) {
+            if (primaryReply == null) {
                 cancelInitialFillerPhrase()
                 cancelWaitPhraseTimer()
                 stopThinkingSound()
                 currentState.value = AssistantState.ERROR
-                errorMessage.value = context.getString(R.string.av_settings_no_hermes)
+                errorMessage.value = context.getString(R.string.wakeword_requires_connection_error)
                 return@launch
             }
-
-            // Save user message to local DB only for HTTP mode
-            if (!isOpenClawVoiceTarget()) {
-                currentSessionId?.let { sessionId ->
-                    chatRepository.addMessage(sessionId, message, isUser = true)
-                }
-            }
-
-            if (isOpenClawVoiceTarget()) {
-                sendViaGateway(message)
+            val text = primaryReply.text
+            if (text.isNotBlank()) {
+                displayText.value = text
+                handleResponseReceived(text)
             } else {
-                sendViaHttp(message)
+                cancelInitialFillerPhrase()
+                stopThinkingSound()
+                currentState.value = AssistantState.ERROR
+                errorMessage.value = context.getString(R.string.error_no_response)
             }
         }
     }
 
-    private suspend fun resolveVoiceSessionBackendId(): String? {
-        val backends = com.yeongdolee.omjphone.backend.BackendRepository.getInstance(context).backends.first()
+    private fun resolveVoiceSessionBackendId(): String? {
+        val backends = com.yeongdolee.omjphone.backend.BackendRepository.getInstance(context).backends.value
         return VoiceBackendSelector.selectBackendId(
             voiceTarget = effectiveVoiceTarget(),
             backends = backends,
-            gatewayHealthy = (context.applicationContext as OpenClawApplication).nodeRuntime.chatHealthOk.value,
         )
-    }
-
-    private suspend fun resolveOpenClawGatewayModel(): String? {
-        val backends = com.yeongdolee.omjphone.backend.BackendRepository.getInstance(context).backends.first()
-            .filter { it.enabled }
-        return backends.firstOrNull {
-            it.isPrimary && it.type == com.yeongdolee.omjphone.backend.BackendType.OPENCLAW_GATEWAY
-        }?.modelName?.takeIf { it.isNotBlank() }
-            ?: backends.firstOrNull {
-                it.type == com.yeongdolee.omjphone.backend.BackendType.OPENCLAW_GATEWAY
-            }?.modelName?.takeIf { it.isNotBlank() }
-    }
-
-    private suspend fun resolveLegacyOpenClawModel(): String? {
-        val backends = com.yeongdolee.omjphone.backend.BackendRepository.getInstance(context).backends.first()
-            .filter { it.enabled }
-        return backends.firstOrNull {
-            it.isPrimary && it.type == com.yeongdolee.omjphone.backend.BackendType.OPENCLAW_HTTP
-        }?.modelName?.takeIf { it.isNotBlank() }
-            ?: backends.firstOrNull {
-                it.type == com.yeongdolee.omjphone.backend.BackendType.OPENCLAW_HTTP
-            }?.modelName?.takeIf { it.isNotBlank() }
     }
 
     private var waitPhraseJob: Job? = null
@@ -748,140 +703,13 @@ class OpenClawSession(
         auxiliarySpeechJob = playbackJob
     }
 
-    private suspend fun sendViaGateway(message: String) {
-        val nodeRuntime = (context.applicationContext as OpenClawApplication).nodeRuntime
-        if (!nodeRuntime.chatHealthOk.value) {
-            cancelInitialFillerPhrase()
-            stopThinkingSound()
-            currentState.value = AssistantState.ERROR
-            errorMessage.value = context.getString(R.string.error_gateway_not_connected)
-            return
-        }
-
-        try {
-            val assistantCountBefore = nodeRuntime.chatMessages.value.count { it.role == "assistant" }
-
-            startWaitPhraseTimer() // 待ちフレーズのタイマー開始
-
-            nodeRuntime.sendChat(
-                message = message,
-                thinking = "low",
-                attachments = emptyList(),
-                modelName = resolveOpenClawGatewayModel(),
-            )
-
-            // Wait for a new complete assistant response (timeout 60s).
-            // chatMessages only adds a message when the full response is committed,
-            // so watching it avoids both the pendingRunCount==0 early-fire issue
-            // and streaming partial-text races.
-            val responseText = withTimeoutOrNull(60_000L) {
-                nodeRuntime.chatMessages
-                    .first { messages -> messages.count { it.role == "assistant" } > assistantCountBefore }
-                    .lastOrNull { it.role == "assistant" }
-                    ?.content?.firstOrNull { it.type == "text" }?.text
-            }
-
-            cancelWaitPhraseTimer()
-
-            if (responseText != null) {
-                displayText.value = responseText
-                handleResponseReceived(responseText)
-            } else {
-                cancelInitialFillerPhrase()
-                stopThinkingSound()
-                currentState.value = AssistantState.ERROR
-                errorMessage.value = context.getString(R.string.error_no_response)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Gateway error", e)
-            cancelInitialFillerPhrase()
-            cancelWaitPhraseTimer()
-            stopThinkingSound()
-            currentState.value = AssistantState.ERROR
-            errorMessage.value = e.message ?: context.getString(R.string.error_network)
-        }
-    }
-
-    private suspend fun sendViaHttp(message: String) {
-        val agentId = settings.defaultAgentId.takeIf { it.isNotBlank() && it != "main" }
-
-        startWaitPhraseTimer()
-
-        // Route through the configured Primary backend first. Older installs
-        // without migrated backend records fall through to the legacy HTTP path.
-        val primaryReply = try {
-            com.yeongdolee.omjphone.backend.PrimaryBackendDispatcher.sendPrimary(
-                context = context,
-                userText = message,
-                sessionId = settings.sessionId,
-                agentId = agentId,
-            )
-        } catch (e: Throwable) {
-            cancelWaitPhraseTimer(); cancelInitialFillerPhrase(); stopThinkingSound()
-            currentState.value = AssistantState.ERROR
-            errorMessage.value = e.message ?: context.getString(R.string.error_network)
-            return
-        }
-        if (primaryReply != null) {
-            cancelWaitPhraseTimer()
-            val text = primaryReply.text
-            if (text.isNotBlank()) {
-                displayText.value = text
-                handleResponseReceived(text)
-            } else {
-                cancelInitialFillerPhrase(); stopThinkingSound()
-                currentState.value = AssistantState.ERROR
-                errorMessage.value = context.getString(R.string.error_no_response)
-            }
-            return
-        }
-
-        val result = apiClient.sendMessage(
-            httpUrl = settings.getChatCompletionsUrl(),
-            message = message,
-            sessionId = settings.sessionId,
-            authToken = settings.authToken.takeIf { it.isNotBlank() },
-            agentId = agentId,
-            modelName = resolveLegacyOpenClawModel(),
-        )
-
-        cancelWaitPhraseTimer()
-
-        result.fold(
-            onSuccess = { response ->
-                val responseText = response.getResponseText()
-                if (responseText != null) {
-                    displayText.value = responseText
-                    handleResponseReceived(responseText)
-                } else if (response.error != null) {
-                    cancelInitialFillerPhrase()
-                    stopThinkingSound()
-                    currentState.value = AssistantState.ERROR
-                    errorMessage.value = response.error
-                } else {
-                    cancelInitialFillerPhrase()
-                    stopThinkingSound()
-                    currentState.value = AssistantState.ERROR
-                    errorMessage.value = context.getString(R.string.error_no_response)
-                }
-            },
-            onFailure = { error ->
-                Log.e(TAG, "API error", error)
-                cancelInitialFillerPhrase()
-                stopThinkingSound()
-                currentState.value = AssistantState.ERROR
-                errorMessage.value = error.message ?: context.getString(R.string.error_network)
-            }
-        )
-    }
-
     private suspend fun handleResponseReceived(responseText: String) {
         cancelInitialFillerPhrase()
         cancelWaitPhraseTimer()
         stopAuxiliarySpeech()
 
-        // Save AI response to local DB only for HTTP mode
-        if (!isOpenClawVoiceTarget()) {
+        // A Primary Gateway owns history; other Primary backends use the local chat DB.
+        if (!isGatewayPrimary()) {
             currentSessionId?.let { sessionId ->
                 chatRepository.addMessage(sessionId, responseText, isUser = false)
             }

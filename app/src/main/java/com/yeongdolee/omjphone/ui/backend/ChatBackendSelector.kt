@@ -31,6 +31,8 @@ object ChatBackendTarget {
     private val _selectedId = MutableStateFlow<String?>(null)
     val selectedId: StateFlow<String?> = _selectedId
     fun set(id: String?) { _selectedId.value = id }
+    fun backendIdForMessage(isVoiceInput: Boolean): String? =
+        if (isVoiceInput) null else _selectedId.value
 }
 
 /**

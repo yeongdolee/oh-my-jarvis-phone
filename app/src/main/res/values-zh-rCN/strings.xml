@@ -129,7 +129,7 @@
 <string name="could_not_open_settings">无法打开设置</string>
 <string name="hotword_started">唤醒字检测已启动</string>
 <string name="hotword_stopped">唤醒字检测已停止</string>
-<string name="wakeword_requires_connection_error">启用唤醒词之前，请在“设置”中配置 HTTP 连接。</string>
+<string name="wakeword_requires_connection_error">启用唤醒词之前，请在“设置 &gt; Backends”中设置主后端。</string>
 <string name="saved">已保存</string>
 <string name="how_to_use">如何使用</string>
 <string name="got_it">知道了</string>
@@ -436,10 +436,8 @@
 <string name="http_ignore_ssl_errors">忽略 SSL 证书错误</string>
 <string name="http_ignore_ssl_errors_desc">允许自签名或无效的 HTTPS 证书。仅在受信任的网络上使用。</string>
 <string name="http_ignore_ssl_errors_warning">⚠️ 安全风险：禁用 SSL 验证会使您的连接容易受到中间人 (MITM) 攻击。同一网络上的攻击者可能会拦截或篡改您的数据。仅当您完全信任您的网络并且无法安装正确的证书时才启用此功能。</string>
-<string name="wakeword_connection_type">语音会话连接</string>
-<string name="wakeword_connection_type_desc">选择语音会话（长按 Home）如何向助手发送消息。</string>
-<string name="wakeword_use_gateway">网关</string>
-<string name="wakeword_use_http">HTTP</string>
+<string name="wakeword_connection_type">语音会话后端</string>
+<string name="wakeword_connection_type_desc">唤醒词、Voice Overlay 和连续对话始终使用主后端。</string>
 <string name="enter_session_name">输入会话名称</string>
 <string name="session_name_optional">会话名称（可选）</string>
 <string name="running_tools">运行工具</string>
@@ -464,6 +462,12 @@
 <string name="setup_guide_welcome_bullet_3">仅启用所需的权限和功能。</string>
 <string name="setup_guide_welcome_bullet_4">在进入应用程序之前完成真实连接检查。</string>
 <string name="setup_guide_connection_title">后端连接设置</string>
+<string name="first_run_hermes_title">连接到 Hermes Agent</string>
+<string name="first_run_hermes_description">输入 Hermes API 服务器的局域网 IP 和 API 密钥。</string>
+<string name="first_run_host_label">主机（局域网 IP）</string>
+<string name="first_run_port_label">端口</string>
+<string name="first_run_api_key_label">API 密钥（Bearer）</string>
+<string name="first_run_invalid_input">请输入有效的主机、端口和 API 密钥。</string>
 <string name="setup_guide_connection_guide_title">获取设置代码 + 网关 URL</string>
 <string name="setup_guide_connection_guide_cmd_1">在网关主机上运行这些命令:</string>
 <string name="setup_guide_connection_guide_json_desc">`--json` 打印 `setupCode` 和 `gatewayUrl`。</string>

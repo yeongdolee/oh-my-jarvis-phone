@@ -129,7 +129,7 @@
 <string name="could_not_open_settings">Impossible d\'ouvrir les paramètres</string>
 <string name="hotword_started">Détection de Wake Word démarrée</string>
 <string name="hotword_stopped">Détection de Wake Word arrêtée</string>
-<string name="wakeword_requires_connection_error">Veuillez configurer une connexion HTTP dans Paramètres avant d\'activer Wake Word.</string>
+<string name="wakeword_requires_connection_error">Configurez un backend principal dans Paramètres &gt; Backends avant d\'activer Wake Word.</string>
 <string name="saved">Enregistré</string>
 <string name="how_to_use">Comment utiliser</string>
 <string name="got_it">Compris</string>
@@ -436,10 +436,8 @@ Pour plus de détails, consultez le site officiel de VOICEVOX.</string>
 <string name="http_ignore_ssl_errors">Ignorer les erreurs de certificat SSL</string>
 <string name="http_ignore_ssl_errors_desc">Autoriser les certificats HTTPS auto-signés ou invalides. À utiliser uniquement sur des réseaux approuvés.</string>
 <string name="http_ignore_ssl_errors_warning">⚠️ Risque de sécurité : la désactivation de la vérification SSL rend votre connexion vulnérable aux attaques de l\'homme du milieu (MITM). Un attaquant sur le même réseau pourrait intercepter ou falsifier vos données. N\'activez cette option que si vous faites entièrement confiance à votre réseau et ne parvenez pas à installer un certificat approprié.</string>
-<string name="wakeword_connection_type">Connexion à une session vocale</string>
-<string name="wakeword_connection_type_desc">Choisissez comment la session vocale (appui long sur Accueil) envoie des messages à l\'assistant.</string>
-<string name="wakeword_use_gateway">Gateway</string>
-<string name="wakeword_use_http">HTTP</string>
+<string name="wakeword_connection_type">Backend de session vocale</string>
+<string name="wakeword_connection_type_desc">Wake Word, Voice Overlay et les conversations continues utilisent toujours le backend principal.</string>
 <string name="enter_session_name">Entrez le nom de la session</string>
 <string name="session_name_optional">Nom de la session (facultatif)</string>
 <string name="running_tools">Outils d\'exécution</string>
@@ -464,6 +462,12 @@ Pour plus de détails, consultez le site officiel de VOICEVOX.</string>
 <string name="setup_guide_welcome_bullet_3">Activez uniquement les autorisations et fonctionnalités souhaitées.</string>
 <string name="setup_guide_welcome_bullet_4">Terminez par une véritable vérification de connexion avant d\'accéder à l\'application.</string>
 <string name="setup_guide_connection_title">Connexion backend</string>
+<string name="first_run_hermes_title">Se connecter à Hermes Agent</string>
+<string name="first_run_hermes_description">Saisissez l’adresse IP du réseau local et la clé API de votre serveur Hermes.</string>
+<string name="first_run_host_label">HÔTE (IP LAN)</string>
+<string name="first_run_port_label">PORT</string>
+<string name="first_run_api_key_label">Clé API (Bearer)</string>
+<string name="first_run_invalid_input">Saisissez un hôte, un port et une clé API valides.</string>
 <string name="setup_guide_connection_guide_title">Obtenir le code de configuration + l\'URL de la passerelle</string>
 <string name="setup_guide_connection_guide_cmd_1">Exécutez-les sur l\'hôte de la passerelle :</string>
 <string name="setup_guide_connection_guide_json_desc">`--json` imprime `setupCode` et `gatewayUrl`.</string>

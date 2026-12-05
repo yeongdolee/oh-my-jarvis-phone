@@ -110,4 +110,5 @@ class HermesApiServerClientTest {
         assertTrue(mapped is AgentEvent.Error)
         assertEquals("bad provider", (mapped as AgentEvent.Error).message)
     }
+
 }

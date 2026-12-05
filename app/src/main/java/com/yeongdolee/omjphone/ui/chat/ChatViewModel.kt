@@ -493,14 +493,25 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val app = getApplication<Application>()
         val backends = com.yeongdolee.omjphone.backend.BackendRepository.getInstance(app).backends.value
         if (backends.isEmpty()) return true
-        val selectedId = com.yeongdolee.omjphone.ui.backend.ChatBackendTarget.selectedId.value
+        val selectedId = com.yeongdolee.omjphone.ui.backend.ChatBackendTarget.backendIdForMessage(lastInputWasVoice)
         val target = selectedId?.let { id -> backends.firstOrNull { it.id == id && it.enabled } }
             ?: backends.firstOrNull { it.isPrimary && it.enabled }
         return target?.type == com.yeongdolee.omjphone.backend.BackendType.OPENCLAW_GATEWAY
     }
 
-    fun sendMessage(text: String) {
+    fun sendMessage(text: String, isVoiceInput: Boolean = false) {
         if (text.isBlank() && _uiState.value.attachments.isEmpty()) return
+        lastInputWasVoice = isVoiceInput
+
+        val context = getApplication<Application>().applicationContext
+        if (isVoiceInput && com.yeongdolee.omjphone.backend.BackendManager.getInstance(context)
+                .backends.value.none { it.enabled && it.isPrimary }
+        ) {
+            _uiState.update {
+                it.copy(error = context.getString(com.yeongdolee.omjphone.R.string.wakeword_requires_connection_error))
+            }
+            return
+        }
 
         if (shouldUseNodeChatForCurrentTarget()) {
             // Check gateway health before sending; if not ready, show a clear error
@@ -747,7 +758,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             is SpeechResult.Result -> {
                                 hasActuallySpoken = true
                                 _uiState.update { it.copy(isListening = false, partialText = "") }
-                                sendMessage(result.text)
+                                sendMessage(result.text, isVoiceInput = true)
                             }
                             is SpeechResult.Error -> {
                                 val elapsed = System.currentTimeMillis() - startTime
@@ -1208,7 +1219,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
      */
     private suspend fun trySendViaSelectedBackend(sessionId: String, text: String, agentId: String?): String? {
         val ctx = getApplication<Application>().applicationContext
-        val overrideId = com.yeongdolee.omjphone.ui.backend.ChatBackendTarget.selectedId.value
+        val overrideId = com.yeongdolee.omjphone.ui.backend.ChatBackendTarget.backendIdForMessage(lastInputWasVoice)
         return com.yeongdolee.omjphone.backend.PrimaryBackendDispatcher.send(
             context = ctx,
             userText = text,
@@ -1222,7 +1233,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val ctx = getApplication<Application>().applicationContext
         val backends = com.yeongdolee.omjphone.backend.BackendRepository.getInstance(ctx).backends.first()
             .filter { it.enabled }
-        val overrideId = com.yeongdolee.omjphone.ui.backend.ChatBackendTarget.selectedId.value
+        val overrideId = com.yeongdolee.omjphone.ui.backend.ChatBackendTarget.backendIdForMessage(lastInputWasVoice)
         val target = if (overrideId != null) {
             backends.firstOrNull { it.id == overrideId }
         } else {

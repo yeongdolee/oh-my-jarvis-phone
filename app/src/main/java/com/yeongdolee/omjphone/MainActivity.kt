@@ -82,7 +82,7 @@ import com.yeongdolee.omjphone.ui.components.StatusIndicator
 import com.yeongdolee.omjphone.ui.terminal.TerminalScreen
 import com.yeongdolee.omjphone.ui.terminal.TerminalViewModel
 import com.yeongdolee.omjphone.ui.theme.OpenClawAssistantTheme
-import com.yeongdolee.omjphone.ui.SetupGuideScreen
+import com.yeongdolee.omjphone.ui.FirstRunHermesScreen
 
 data class PermissionStatusInfo(
     val permissionName: String,
@@ -214,26 +214,23 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         runtime.attachPermissionRequester(permissionRequester)
         
         initializeTTS()
-        // Removed checkPermissions() from onCreate to allow SetupGuideScreen to handle it
+        // Refresh permission status before opening either first-run or main UI.
         refreshMissingPermissions()
         refreshAllPermissionsStatus()
 
         setContent {
             OpenClawAssistantTheme {
                 val hasCompletedSetup by remember { mutableStateOf(settings.hasCompletedSetup) }
-                // OMJ Phone users who already configured at least one backend
-                // (either via migration from a legacy OpenClaw install, or
-                // through the new BackendListActivity) should skip the legacy
-                // OpenClaw setup guide entirely.
+                // A backend configured from Settings already satisfies first run.
                 val backendRepo = remember { com.yeongdolee.omjphone.backend.BackendRepository.getInstance(this@MainActivity) }
                 val hasAnyBackend by backendRepo.backends.collectAsState()
-                var showSetupGuide by remember { mutableStateOf(!hasCompletedSetup && hasAnyBackend.isEmpty()) }
+                var showFirstRunHermes by remember { mutableStateOf(!hasCompletedSetup && hasAnyBackend.isEmpty()) }
 
-                if (showSetupGuide) {
-                    SetupGuideScreen(
+                if (showFirstRunHermes) {
+                    FirstRunHermesScreen(
                         settings = settings,
                         onComplete = {
-                            showSetupGuide = false
+                            showFirstRunHermes = false
                             refreshMissingPermissions()
                             refreshAllPermissionsStatus()
                         }
@@ -347,18 +344,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     fun toggleHotwordService(enabled: Boolean) {
         if (enabled) {
-            // Check that a backend connection is configured before enabling wakeword.
-            // The voice interaction session needs a backend to communicate with the AI.
-            val runtime = (applicationContext as OpenClawApplication).nodeRuntime
-            val isConnectionConfigured = if (settings.connectionType == SettingsRepository.CONNECTION_TYPE_GATEWAY) {
-                runtime.manualHost.value.isNotBlank()
-            } else {
-                settings.httpUrl.isNotBlank()
-            }
-            // Also allow when any backend is configured (Hermes API server, etc.)
             val backendManager = com.yeongdolee.omjphone.backend.BackendManager.getInstance(this)
-            val hasConfiguredBackend = backendManager.chatTargets().isNotEmpty()
-            if (!isConnectionConfigured && !hasConfiguredBackend) {
+            val hasPrimaryBackend = backendManager.backends.value.any { it.enabled && it.isPrimary }
+            if (!hasPrimaryBackend) {
                 Toast.makeText(this, getString(R.string.wakeword_requires_connection_error), Toast.LENGTH_LONG).show()
                 return
             }

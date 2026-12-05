@@ -278,7 +278,6 @@ fun SettingsScreen(
     var showAuthToken by rememberSaveable { mutableStateOf(false) }
     var showLanguageMenu by rememberSaveable { mutableStateOf(false) }
     var showDisplayLanguageMenu by rememberSaveable { mutableStateOf(false) }
-    var wakewordConnectionType by rememberSaveable { mutableStateOf(settings.wakewordConnectionType) }
 
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -521,7 +520,6 @@ fun SettingsScreen(
                                 settings.openClawWakeSound = openClawWakeSound
                                 settings.hermesWakeSound = hermesWakeSound
                                 settings.wakeWordSensitivity = wakeWordSensitivity
-                                settings.wakewordConnectionType = wakewordConnectionType
                                 settings.speechSilenceTimeout = speechSilenceTimeout.toLong()
                                 settings.speechLanguage = speechLanguage
                                 settings.appLanguage = appLanguage
@@ -1591,26 +1589,10 @@ fun SettingsScreen(
 
                         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp)
 
-                        // Voice session connection type selector
+                        // Voice sessions always use the configured Primary backend.
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.wakeword_connection_type), style = MaterialTheme.typography.bodyLarge)
                             Text(stringResource(R.string.wakeword_connection_type_desc), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf(
-                                    SettingsRepository.CONNECTION_TYPE_GATEWAY to stringResource(R.string.wakeword_use_gateway),
-                                    SettingsRepository.CONNECTION_TYPE_HTTP to stringResource(R.string.wakeword_use_http)
-                                ).forEach { (type, label) ->
-                                    FilterChip(
-                                        selected = wakewordConnectionType == type,
-                                        onClick = { wakewordConnectionType = type },
-                                        label = { Text(label) }
-                                    )
-                                }
-                            }
                         }
 
                         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp)

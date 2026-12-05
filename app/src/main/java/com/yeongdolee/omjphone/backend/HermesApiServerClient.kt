@@ -94,25 +94,26 @@ class HermesApiServerClient(
         return try {
             val started = System.currentTimeMillis()
             val req = authed(Request.Builder().url(HermesUrl.modelsUrl(baseUrl)).get()).build()
-            httpClient.newCall(req).execute().use { resp ->
-                if (resp.isSuccessful) {
-                    ConnectionTestResult(true, "OK", System.currentTimeMillis() - started)
-                } else if (resp.code == 404) {
-                    val healthReq = authed(Request.Builder().url(HermesUrl.healthUrl(baseUrl)).get()).build()
-                    httpClient.newCall(healthReq).execute().use { h ->
-                        if (h.isSuccessful) ConnectionTestResult(true, "OK (via /health)", System.currentTimeMillis() - started)
-                        else {
-                            val rootHealthReq = authed(Request.Builder().url(HermesUrl.rootHealthUrl(baseUrl)).get()).build()
-                            httpClient.newCall(rootHealthReq).execute().use { root ->
-                                if (root.isSuccessful) {
-                                    ConnectionTestResult(true, "OK (via root /health)", System.currentTimeMillis() - started)
-                                } else {
-                                    ConnectionTestResult(false, "HTTP ${root.code}")
-                                }
-                            }
-                        }
+            val probeClient = httpClient.newBuilder()
+                .readTimeout(20, TimeUnit.SECONDS)
+                .build()
+            probeClient.newCall(req).execute().use { resp ->
+                val latency = System.currentTimeMillis() - started
+                if (resp.code != 200) {
+                    ConnectionTestResult(false, "HTTP ${resp.code}", latency)
+                } else {
+                    val responseBody = resp.body?.string().orEmpty()
+                    val modelName = runCatching {
+                        json.parseToJsonElement(responseBody)
+                            .jsonObject["data"]?.jsonArray?.firstOrNull()?.jsonObject
+                            ?.get("id")?.jsonPrimitive?.contentOrNullSafe()
+                    }.getOrNull()?.takeIf { it.isNotBlank() }
+                    if (modelName == null) {
+                        ConnectionTestResult(false, "HTTP 200 - no model returned", latency)
+                    } else {
+                        ConnectionTestResult(true, "HTTP 200 - model $modelName", latency, modelName)
                     }
-                } else ConnectionTestResult(false, "HTTP ${resp.code}")
+                }
             }
         } catch (e: Exception) {
             ConnectionTestResult(false, e.message ?: e.javaClass.simpleName)

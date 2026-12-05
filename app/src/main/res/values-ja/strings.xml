@@ -152,7 +152,7 @@
 <string name="could_not_open_settings">設定を開けませんでした</string>
 <string name="hotword_started">ウェイクワード検知を開始しました</string>
 <string name="hotword_stopped">ウェイクワード検知を停止しました</string>
-<string name="wakeword_requires_connection_error">ウェイクワードを有効にする前に、設定でOpenClaw接続を設定してください。</string>
+<string name="wakeword_requires_connection_error">Wake Wordを有効にする前に、設定 &gt; BackendsでPrimaryバックエンドを設定してください。</string>
 <string name="saved">保存しました</string>
 <string name="how_to_use">使い方</string>
 <string name="got_it">了解</string>
@@ -483,10 +483,8 @@
 <string name="http_ignore_ssl_errors">SSL証明書エラーを無視</string>
 <string name="http_ignore_ssl_errors_desc">自己署名証明書や無効なHTTPS証明書を許可します。信頼できるネットワークでのみ使用してください。</string>
 <string name="http_ignore_ssl_errors_warning">⚠️ セキュリティリスク: SSL検証を無効にすると、中間者攻撃（MITM）に対して脆弱になります。同じネットワーク上の攻撃者がデータを傍受・改ざんできる可能性があります。ネットワークを完全に信頼できる場合、かつ適切な証明書をインストールできない場合のみ有効にしてください。</string>
-<string name="wakeword_connection_type">音声セッション接続方式</string>
-<string name="wakeword_connection_type_desc">ホーム長押し・メディアボタンなど、Wake Word以外で開始した音声セッションの送信先を選択します。</string>
-<string name="wakeword_use_gateway">OpenClaw</string>
-<string name="wakeword_use_http">Hermes Agent</string>
+<string name="wakeword_connection_type">音声セッションのバックエンド</string>
+<string name="wakeword_connection_type_desc">Wake Word、Voice Overlay、連続会話では常にPrimaryバックエンドを使用します。</string>
 <string name="enter_session_name">セッション名を入力</string>
 <string name="session_name_optional">セッション名（任意）</string>
 <string name="running_tools">ツールを実行中</string>
@@ -511,6 +509,12 @@
 <string name="setup_guide_welcome_bullet_3">LANやTailscaleの接続先をURL手入力なしで取り込めます。</string>
 <string name="setup_guide_welcome_bullet_4">アプリに入る前に、取り込んだバックエンドを確認できます。</string>
 <string name="setup_guide_connection_title">バックエンド接続設定</string>
+<string name="first_run_hermes_title">Hermes Agentに接続</string>
+<string name="first_run_hermes_description">Hermes APIサーバーのLAN IPとAPIキーを入力してください。</string>
+<string name="first_run_host_label">ホスト（LAN IP）</string>
+<string name="first_run_port_label">ポート</string>
+<string name="first_run_api_key_label">APIキー（Bearer）</string>
+<string name="first_run_invalid_input">有効なホスト、ポート、APIキーを入力してください。</string>
 <string name="setup_guide_connection_guide_title">セットアップコードとURLの取得</string>
 <string name="setup_guide_connection_guide_cmd_1">OpenClawホストで以下のコマンドを実行してください：</string>
 <string name="setup_guide_connection_guide_json_desc">`--json` を指定すると `setupCode` と `gatewayUrl` が表示されます。</string>

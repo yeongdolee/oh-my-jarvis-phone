@@ -6,66 +6,49 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class VoiceBackendSelectorTest {
-    @Test fun `openclaw wakeword falls back to http when primary gateway is not healthy`() {
+    @Test fun `OpenClaw wake phrase uses Hermes Primary when both are configured`() {
+        val hermes = backend("hermes", BackendType.HERMES_API_SERVER, primary = true)
+        val openClaw = backend("openclaw", BackendType.OPENCLAW_HTTP)
+
+        val selected = VoiceBackendSelector.selectBackendId(
+            voiceTarget = SettingsRepository.VOICE_TARGET_OPENCLAW,
+            backends = listOf(hermes, openClaw),
+        )
+
+        assertEquals("hermes", selected)
+    }
+
+    @Test fun `Hermes wake phrase uses OpenClaw Primary when both are configured`() {
         val gateway = backend("gateway", BackendType.OPENCLAW_GATEWAY, primary = true)
-        val http = backend("http", BackendType.OPENCLAW_HTTP)
-
-        val selected = VoiceBackendSelector.selectBackendId(
-            voiceTarget = SettingsRepository.VOICE_TARGET_OPENCLAW,
-            backends = listOf(gateway, http),
-            gatewayHealthy = false,
-        )
-
-        assertEquals("http", selected)
-    }
-
-    @Test fun `openclaw wakeword keeps healthy primary gateway`() {
-        val gateway = backend("gateway", BackendType.OPENCLAW_GATEWAY, primary = true)
-        val http = backend("http", BackendType.OPENCLAW_HTTP)
-
-        val selected = VoiceBackendSelector.selectBackendId(
-            voiceTarget = SettingsRepository.VOICE_TARGET_OPENCLAW,
-            backends = listOf(gateway, http),
-            gatewayHealthy = true,
-        )
-
-        assertEquals("gateway", selected)
-    }
-
-    @Test fun `openclaw wakeword prefers primary http even if gateway is healthy`() {
-        val gateway = backend("gateway", BackendType.OPENCLAW_GATEWAY)
-        val http = backend("http", BackendType.OPENCLAW_HTTP, primary = true)
-
-        val selected = VoiceBackendSelector.selectBackendId(
-            voiceTarget = SettingsRepository.VOICE_TARGET_OPENCLAW,
-            backends = listOf(gateway, http),
-            gatewayHealthy = true,
-        )
-
-        assertEquals("http", selected)
-    }
-
-    @Test fun `hermes wakeword selects hermes backend only`() {
-        val openClaw = backend("openclaw", BackendType.OPENCLAW_HTTP, primary = true)
         val hermes = backend("hermes", BackendType.HERMES_API_SERVER)
 
         val selected = VoiceBackendSelector.selectBackendId(
             voiceTarget = SettingsRepository.VOICE_TARGET_HERMES,
-            backends = listOf(openClaw, hermes),
-            gatewayHealthy = false,
+            backends = listOf(gateway, hermes),
         )
 
-        assertEquals("hermes", selected)
+        assertEquals("gateway", selected)
     }
 
     @Test fun `missing target returns null`() {
         val selected = VoiceBackendSelector.selectBackendId(
             voiceTarget = SettingsRepository.VOICE_TARGET_HERMES,
             backends = emptyList(),
-            gatewayHealthy = false,
         )
 
         assertNull(selected)
+    }
+
+    @Test fun `disabled Primary does not route voice to a secondary`() {
+        val disabledHermes = backend("hermes", BackendType.HERMES_API_SERVER, primary = true).copy(enabled = false)
+        val openClaw = backend("openclaw", BackendType.OPENCLAW_HTTP)
+
+        assertNull(
+            VoiceBackendSelector.selectBackendId(
+                voiceTarget = SettingsRepository.VOICE_TARGET_OPENCLAW,
+                backends = listOf(disabledHermes, openClaw),
+            ),
+        )
     }
 
     private fun backend(id: String, type: BackendType, primary: Boolean = false) = AgentBackendConfig(

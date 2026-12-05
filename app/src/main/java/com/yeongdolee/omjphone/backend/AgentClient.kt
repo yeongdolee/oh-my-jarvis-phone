@@ -6,6 +6,7 @@ data class ConnectionTestResult(
     val ok: Boolean,
     val message: String,
     val latencyMs: Long? = null,
+    val modelName: String? = null,
 )
 
 interface AgentClient {

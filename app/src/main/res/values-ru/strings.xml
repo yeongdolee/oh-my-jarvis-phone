@@ -129,7 +129,7 @@
 <string name="could_not_open_settings">Не удалось открыть настройки</string>
 <string name="hotword_started">Обнаружение пробуждаемого слова начато</string>
 <string name="hotword_stopped">Обнаружение Wake Word остановлено</string>
-<string name="wakeword_requires_connection_error">Настройте HTTP-соединение в настройках перед включением Wake Word.</string>
+<string name="wakeword_requires_connection_error">Перед включением Wake Word настройте Primary-бэкенд в Настройки &gt; Backends.</string>
 <string name="saved">Сохранено</string>
 <string name="how_to_use">Как использовать</string>
 <string name="got_it">Понятно</string>
@@ -436,10 +436,8 @@
 <string name="http_ignore_ssl_errors">Игнорировать ошибки сертификата SSL</string>
 <string name="http_ignore_ssl_errors_desc">Разрешить самоподписанные или недействительные сертификаты HTTPS. Используйте только в доверенных сетях.</string>
 <string name="http_ignore_ssl_errors_warning">⚠️ Риск безопасности: отключение проверки SSL делает ваше соединение уязвимым для атак «человек посередине» (MITM). Злоумышленник в той же сети может перехватить или подделать ваши данные. Включайте это только в том случае, если вы полностью доверяете своей сети и не можете установить правильный сертификат.</string>
-<string name="wakeword_connection_type">Подключение голосового сеанса</string>
-<string name="wakeword_connection_type_desc">Выберите, как голосовой сеанс (длительное нажатие «Домой») отправляет сообщения помощнику.</string>
-<string name="wakeword_use_gateway">Шлюз</string>
-<string name="wakeword_use_http">HTTP</string>
+<string name="wakeword_connection_type">Бэкенд голосового сеанса</string>
+<string name="wakeword_connection_type_desc">Wake Word, Voice Overlay и непрерывные разговоры всегда используют Primary-бэкенд.</string>
 <string name="enter_session_name">Введите имя сеанса</string>
 <string name="session_name_optional">Имя сеанса (необязательно)</string>
 <string name="running_tools">Инструменты запуска</string>
@@ -464,6 +462,12 @@
 <string name="setup_guide_welcome_bullet_3">Включите только те разрешения и возможности, которые вам нужны.</string>
 <string name="setup_guide_welcome_bullet_4">Завершите проверку реального соединения перед входом в приложение.</string>
 <string name="setup_guide_connection_title">Подключение backend</string>
+<string name="first_run_hermes_title">Подключение к Hermes Agent</string>
+<string name="first_run_hermes_description">Введите LAN-IP и API-ключ сервера Hermes.</string>
+<string name="first_run_host_label">ХОСТ (LAN-IP)</string>
+<string name="first_run_port_label">ПОРТ</string>
+<string name="first_run_api_key_label">API-ключ (Bearer)</string>
+<string name="first_run_invalid_input">Введите корректные адрес, порт и API-ключ.</string>
 <string name="setup_guide_connection_guide_title">Получите код настройки + URL-адрес шлюза</string>
 <string name="setup_guide_connection_guide_cmd_1">Запустите их на узле шлюза:</string>
 <string name="setup_guide_connection_guide_json_desc">`--json` печатает `setupCode` и `gatewayUrl`.</string>

@@ -9,9 +9,9 @@
 > peer backend that can be configured side-by-side with OpenClaw.
 >
 > **Supported backends** (configure any combination, pick one as primary):
+> - Hermes API Server (`/v1/chat/completions` streaming + `/v1/runs` Runs API)
 > - OpenClaw Gateway (WebSocket, pairing, QR, TLS)
 > - OpenClaw HTTP (OpenAI-compatible chat)
-> - Hermes API Server (`/v1/chat/completions` streaming + `/v1/runs` Runs API)
 >
 > **Mobile Bridge (optional, off by default).** OMJ Phone can expose a
 > bearer-token-protected local HTTP service that lets Hermes reach a
@@ -26,13 +26,12 @@
 > **Backends.** Configure Hermes Agent or OpenClaw in **Settings → Backends**.
 > Existing OpenClaw Gateway installs remain separate.
 >
-> **Hermes setup in 30 seconds.** Run `hermes gateway` with the API
-> server enabled (default port `8642`), bind it to your LAN/VPN,
-> generate an API key, and add it in **Settings → Backends → Add Hermes
-> API Server**. OMJ Phone accepts both `http://host:8642` and
-> `http://host:8642/v1`. Authentication uses `Authorization: Bearer
-> <key>`; the default model name is `hermes-agent`. Connection test
-> calls `GET /v1/models` and falls back to `/health`.
+> **Hermes first run.** On first launch, enter the Hermes API server's LAN
+> host, port (default `8642`), API key, and TLS setting. Test Connection
+> calls `GET /v1/models`; HTTP 200 and the returned model are shown before
+> Hermes is saved as Primary and the main screen opens. Authentication uses
+> `Authorization: Bearer <key>`. OpenClaw Gateway remains optional in
+> **Settings → Backends**.
 >
 > **OMJ Phone shared agent controls.** The app includes 6-character
 > bridge pairing codes, deep-link setup payloads, multi-endpoint candidates
@@ -121,12 +120,12 @@
 ### 🚀 5-Minute Quick Start
 
 1. Install the latest APK from [Releases](https://github.com/yuga-hashimoto/OpenClawAssistant/releases/latest)
-2. On your server, run `openclaw qr`
-3. Open the app and tap **Scan QR Code**
-4. Approve the device on your server if pairing is requested
-5. Long press Home or say your wake word
+2. On first launch, enter your Hermes host, port, API key, and TLS setting
+3. Tap **Test Connection**; a successful model check opens the main screen
+4. Wake word and voice sessions use the Primary backend
+5. Add OpenClaw Gateway later from **Settings → Backends**, if needed
 
-Need the server first? Start with [OpenClaw](https://github.com/openclaw/openclaw).
+Need a server first? Run Hermes Agent with its API server enabled; OpenClaw is optional.
 
 ### 🔒 Privacy & Security at a Glance
 
@@ -209,29 +208,16 @@ Download APK from [Releases](https://github.com/yuga-hashimoto/OpenClawAssistant
 
 For local source builds, see [BUILDING.md](BUILDING.md). It covers the checked-in debug Firebase stub, test commands, and release signing requirements.
 
-#### 2. Gateway Connection (Recommended)
+#### 2. OpenClaw Gateway (Optional)
 
-The app connects to your OpenClaw server via the Gateway protocol.
+Add an OpenClaw Gateway from **Settings → Backends** when you want to use it.
+Voice sessions use whichever backend is marked Primary.
 
-**Quick setup via QR code:**
-1. On your server, run `openclaw qr` to display the setup QR code
-2. Open the app and tap **Scan QR Code** in the setup guide to auto-configure
-
-**Manual setup:**
-1. Open the app and tap ⚙️ to open **Settings**
-2. Under **Gateway Connection**:
-   - The app will auto-discover gateways on your local network
-   - Or enable **Manual Connection** and enter:
-     - **Host**: Your OpenClaw server hostname/IP
-     - **Port**: Gateway port (default: `18780`)
-     - **Token**: Gateway auth token (from `gateway.auth.token` in `moltbot.json`)
-     - **Use TLS**: Enable for encrypted connections
-3. Tap **Connect**
-4. If prompted, approve the device on your server:
+Configure the Gateway host, port, token, and TLS option in the backend editor.
+If pairing is requested, approve the device on your server:
    ```bash
    openclaw devices approve $(openclaw devices list --json | tr '{' '\n' | grep '"deviceId":"<DEVICE_ID>"' | grep -o '"requestId":"[^"]*"' | cut -d'"' -f4)
    ```
-5. Enable **Use Gateway Chat** to route chat through the gateway
 
 #### 3. HTTP Connection (Optional)
 
@@ -370,12 +356,12 @@ Bundled third-party binaries and assets are documented in [THIRD_PARTY_LICENSES.
 ### 🚀 5分クイックスタート
 
 1. [Releases](https://github.com/yuga-hashimoto/OpenClawAssistant/releases/latest) から最新 APK をインストール
-2. サーバー側で `openclaw qr` を実行
-3. アプリで **QRコードをスキャン** をタップ
-4. ペアリング要求が出たらサーバー側で承認
-5. ホームボタン長押し、またはウェイクワードで起動
+2. 初回起動時に Hermes のホスト、ポート、API キー、TLS を入力
+3. **Test Connection** を押し、モデル確認に成功するとメイン画面が開きます
+4. ウェイクワードと音声セッションは Primary バックエンドを使用します
+5. 必要な場合は **設定 → Backends** から OpenClaw Gateway を追加
 
-まだサーバーがない場合は [OpenClaw](https://github.com/openclaw/openclaw) から始めてください。
+OpenClaw Gateway は初回設定に必須ではありません。
 
 ### 🔒 プライバシーとセキュリティ
 
@@ -447,7 +433,7 @@ Bundled third-party binaries and assets are documented in [THIRD_PARTY_LICENSES.
 
 1. **ホームボタン長押し** または **ウェイクワード** を話す
 2. 質問やリクエストを話す
-3. OpenClawが音声で応答
+3. Primary バックエンドが音声で応答
 4. 会話を続ける（セッション維持）
 
 ### 🚀 詳細セットアップ
@@ -458,29 +444,16 @@ Bundled third-party binaries and assets are documented in [THIRD_PARTY_LICENSES.
 
 ローカルでのソースビルド手順は [BUILDING.md](BUILDING.md) を参照してください。debug 用 Firebase スタブ、テストコマンド、release 署名の前提をまとめています。
 
-#### 2. Gateway接続（推奨）
+#### 2. OpenClaw Gateway（任意）
 
-アプリはGatewayプロトコルを通じてOpenClawサーバーと接続します。
+必要な場合は **設定 → Backends** からOpenClaw Gatewayを追加します。
+音声セッションはPrimaryに設定されたバックエンドを使用します。
 
-**QRコードでのクイックセットアップ：**
-1. サーバー側で `openclaw qr` を実行してセットアップQRコードを表示
-2. アプリのセットアップガイドで **QRコードをスキャン** をタップして自動設定
-
-**手動セットアップ：**
-1. アプリを開き、⚙️から **設定** を開く
-2. **Gateway Connection** セクションで：
-   - ローカルネットワーク上のゲートウェイを自動検出
-   - または **Manual Connection** を有効にして手動入力：
-     - **Host**: OpenClawサーバーのホスト名またはIP
-     - **Port**: ゲートウェイポート（デフォルト: `18780`）
-     - **Token**: ゲートウェイ認証トークン（`moltbot.json` の `gateway.auth.token`）
-     - **Use TLS**: 暗号化接続を使用する場合はオン
-3. **Connect** をタップ
-4. ペアリングが必要な場合は、サーバー側で承認：
-   ```bash
-   openclaw devices approve $(openclaw devices list --json | tr '{' '\n' | grep '"deviceId":"<DEVICE_ID>"' | grep -o '"requestId":"[^"]*"' | cut -d'"' -f4)
-   ```
-5. **Use Gateway Chat** を有効にするとゲートウェイ経由でチャット
+ホスト、ポート、トークン、TLSはバックエンド編集画面で設定します。
+ペアリング要求が出た場合は、サーバー側で承認します：
+```bash
+openclaw devices approve $(openclaw devices list --json | tr '{' '\n' | grep '"deviceId":"<DEVICE_ID>"' | grep -o '"requestId":"[^"]*"' | cut -d'"' -f4)
+```
 
 #### 3. HTTP接続（任意）
 

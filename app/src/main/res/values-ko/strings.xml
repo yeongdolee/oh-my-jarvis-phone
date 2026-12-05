@@ -355,7 +355,7 @@
     <string name="could_not_open_settings">설정을 열 수 없습니다</string>
     <string name="hotword_started">Wake Word 감지가 시작되었습니다</string>
     <string name="hotword_stopped">Wake Word 감지가 중지되었습니다</string>
-    <string name="wakeword_requires_connection_error">Wake Word를 활성화하려면 먼저 설정에서 OpenClaw 연결을 구성해주세요.</string>
+    <string name="wakeword_requires_connection_error">Wake Word를 활성화하기 전에 설정 &gt; Backends에서 Primary 백엔드를 설정하세요.</string>
     <string name="saved">저장됨</string>
     
     <!-- How to Use -->
@@ -745,10 +745,8 @@
     <string name="http_ignore_ssl_errors">SSL 인증서 오류 무시</string>
     <string name="http_ignore_ssl_errors_desc">자체 서명 또는 유효하지 않은 HTTPS 인증서를 허용합니다. 신뢰할 수 있는 네트워크에서만 사용하세요.</string>
     <string name="http_ignore_ssl_errors_warning">⚠️ 보안 위험: SSL 검증을 비활성화하면 중간자 공격(MITM)에 취약해집니다. 동일한 네트워크의 공격자가 데이터를 가로채거나 변조할 수 있습니다. 네트워크를 완전히 신뢰하고 적절한 인증서를 설치할 수 없는 경우에만 활성화하세요.</string>
-    <string name="wakeword_connection_type">음성 세션 연결</string>
-    <string name="wakeword_connection_type_desc">Wake Word 없이 시작된 음성 세션(예: 홈 버튼 길게 누르기 또는 헤드셋 버튼)에 사용할 백엔드를 선택하세요.</string>
-    <string name="wakeword_use_gateway">OpenClaw</string>
-    <string name="wakeword_use_http">Hermes Agent</string>
+    <string name="wakeword_connection_type">음성 세션 백엔드</string>
+    <string name="wakeword_connection_type_desc">Wake Word, Voice Overlay, 연속 대화는 항상 Primary 백엔드를 사용합니다.</string>
     <string name="enter_session_name">세션 이름 입력</string>
     <string name="session_name_optional">세션 이름 (선택사항)</string>
     <string name="running_tools">도구 실행 중</string>
@@ -776,6 +774,12 @@
     <string name="setup_guide_welcome_bullet_3">URL을 직접 입력하지 않고 LAN 또는 Tailscale 엔드포인트를 포함하세요.</string>
     <string name="setup_guide_welcome_bullet_4">앱에 진입하기 전에 구성된 백엔드를 검토하세요.</string>
     <string name="setup_guide_connection_title">백엔드 연결</string>
+    <string name="first_run_hermes_title">Hermes Agent 연결</string>
+    <string name="first_run_hermes_description">Hermes API 서버의 LAN IP와 API 키를 입력하세요.</string>
+    <string name="first_run_host_label">호스트(LAN IP)</string>
+    <string name="first_run_port_label">포트</string>
+    <string name="first_run_api_key_label">API 키(Bearer)</string>
+    <string name="first_run_invalid_input">유효한 호스트, 포트, API 키를 입력하세요.</string>
     <string name="setup_guide_connection_guide_title">설정 코드 + OpenClaw URL 가져오기</string>
     <string name="setup_guide_connection_guide_cmd_1">OpenClaw 호스트에서 다음을 실행하세요:</string>
     <string name="setup_guide_connection_guide_json_desc">`--json`은 `setupCode`와 `gatewayUrl`을 출력합니다.</string>
