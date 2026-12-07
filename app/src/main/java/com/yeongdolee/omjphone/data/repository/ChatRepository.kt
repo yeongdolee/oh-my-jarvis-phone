@@ -42,6 +42,11 @@ class ChatRepository private constructor(context: Context) {
         chatDao.updateSessionTitle(sessionId, newTitle.trim())
     }
 
+    suspend fun renameSessionIfCurrent(sessionId: String, expectedTitle: String, newTitle: String): Boolean =
+        chatDao.updateSessionTitleIfCurrent(sessionId, expectedTitle, newTitle.trim()) > 0
+
+    suspend fun getSession(sessionId: String): SessionEntity? = chatDao.getSessionById(sessionId)
+
     suspend fun getLatestSession(): SessionEntity? {
         return chatDao.getLatestSession()
     }

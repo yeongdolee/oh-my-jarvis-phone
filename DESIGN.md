@@ -62,6 +62,24 @@ remain visible and scrollable above the keyboard.
   one-off replacement controls.
 - The API key label names Bearer authentication; the TLS switch starts off.
 
+### Conversation list — session titles
+- **Primary action**: open a conversation.
+- **Information order**: session title, date/time, backend type.
+- **Required content**: title and existing date/time/backend metadata.
+- **Left out**: no generation spinner, status badge, or new row control.
+- **Layout**: one `LazyColumn` below the `TopAppBar`; each row keeps its
+  existing `Card` and `Column`, with the title above date/time and backend
+  metadata. The list remains the only vertical scroll owner.
+- **States**:
+
+| State | User sees | Request / write | Must not show or run | Leaves by |
+|---|---|---|---|---|
+| Existing session opened, no new exchange | Its stored title and date/time | None | Any automatic title request or write | User continues the conversation |
+| User message awaiting reply | Its current title and date/time | The normal conversation request only | A title request before an assistant reply | Assistant reply or conversation error |
+| Assistant reply persisted | Its current title and date/time | One title request to the enabled Hermes Primary, without a chat session id | OpenClaw/Gateway title requests or a visible loading state | Valid title, same-topic result, or failure |
+| Same topic, unclear topic, failed/blank/invalid title | Existing title and date/time | No title write | Empty title or changed title | Next exchange |
+| Clear topic change with valid title | New Korean title and the same date/time | Conditional update only if the stored title still matches the request snapshot | Emoji, over-20-codepoint title, or overwriting a newer/manual title | Next exchange |
+
 ## 6. Motion & Interaction
 
 Use Material 3 press, focus, disabled, and progress states. Do not add entrance

@@ -112,6 +112,16 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     // Whether selectSessionOnStart() was called (session set via Intent before init completes)
     private var sessionSelectedViaIntent = false
 
+    private var autoTitleSelectedSessionId: String? = null
+    private var titleGenerationJob: Job? = null
+
+    private data class LocalChatRequest(
+        val sessionId: String,
+        val text: String,
+        val attachments: List<PendingFileAttachment>,
+        val autoTitleAfterResponse: Boolean,
+    )
+
     // Set when user sends a message in nodeChat mode; cleared after TTS is triggered.
     // Avoids race condition between pendingRunCount→0 and chatMessages emitting.
     private var pendingNodeChatTts = false
@@ -334,6 +344,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun createNewSession() {
+        autoTitleSelectedSessionId = null
         if (useNodeChat) {
             val agentId = _uiState.value.selectedAgentId
             val ts = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(java.util.Date())
@@ -354,6 +365,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectSession(sessionId: String) {
+        autoTitleSelectedSessionId = sessionId
         if (useNodeChat) {
             nodeRuntime.switchChatSession(sessionId)
             nodeRuntime.loadChat(sessionId)
@@ -366,6 +378,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     // Called from ChatActivity.onCreate when a specific session ID is provided via Intent.
     // Must be called before the init coroutine runs (i.e., synchronously after ViewModel creation).
     fun selectSessionOnStart(sessionId: String, initialTitle: String? = null) {
+        autoTitleSelectedSessionId = sessionId.takeIf { initialTitle == null }
         if (useNodeChat) {
             sessionSelectedViaIntent = true
             _currentSessionId.value = sessionId
@@ -405,6 +418,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // Immediate UI update if deleting current session
         val isCurrent = _currentSessionId.value == sessionId
         if (isCurrent) {
+            autoTitleSelectedSessionId = null
             _currentSessionId.value = null
         }
 
@@ -564,7 +578,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // Ensure we have a session
         val sessionId = _currentSessionId.value ?: settings.sessionId.ifBlank { "agentvoice-chat" }
 
-        val httpAttachments = _uiState.value.attachments
+        val request = LocalChatRequest(
+            sessionId = sessionId,
+            text = text,
+            attachments = _uiState.value.attachments,
+            autoTitleAfterResponse = autoTitleSelectedSessionId == sessionId,
+        )
         _uiState.update { it.copy(isThinking = true, attachments = emptyList()) }
         if (lastInputWasVoice) {
             toneGenerator.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 150)
@@ -576,12 +595,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 if (useNodeChat) {
-                    sendViaSelectedBackendInline(sessionId, text, httpAttachments)
+                    sendViaSelectedBackendInline(request)
                     return@launch
                 }
                 // Save User Message
-                chatRepository.addMessage(sessionId, text, isUser = true)
-                sendViaHttp(sessionId, text, httpAttachments)
+                chatRepository.addMessage(request.sessionId, request.text, isUser = true)
+                sendViaHttp(request)
             } catch (e: Exception) {
                 cancelInitialFillerPhrase()
                 cancelWaitPhraseTimer()
@@ -591,20 +610,16 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun sendViaSelectedBackendInline(
-        sessionId: String,
-        text: String,
-        attachments: List<PendingFileAttachment>,
-    ) {
-        if (attachments.isNotEmpty()) {
+    private suspend fun sendViaSelectedBackendInline(request: LocalChatRequest) {
+        if (request.attachments.isNotEmpty()) {
             throw IllegalStateException("Attachments are only supported with OpenClaw chat in this build.")
         }
-        val userMessage = ChatMessage(text = text, isUser = true)
+        val userMessage = ChatMessage(text = request.text, isUser = true)
         _uiState.update { state ->
             state.copy(messages = state.messages + userMessage, error = null)
         }
         val effectiveAgentId = getEffectiveAgentId()
-        val backendText = trySendViaSelectedBackend(sessionId, text, effectiveAgentId)
+        val backendText = trySendViaSelectedBackend(request.sessionId, request.text, effectiveAgentId)
             ?: throw IllegalStateException("No backend selected")
         _uiState.update { state ->
             state.copy(
@@ -613,10 +628,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         stopThinkingSound()
+        if (request.autoTitleAfterResponse) {
+            scheduleSessionTitleUpdate(request.sessionId, request.text, backendText)
+        }
         afterResponseReceived(backendText)
     }
 
-    private fun sendViaHttp(sessionId: String, text: String, attachments: List<PendingFileAttachment> = emptyList()) {
+    private fun sendViaHttp(request: LocalChatRequest) {
         val httpUrl = settings.getChatCompletionsUrl()
         val authToken = settings.authToken.takeIf { it.isNotBlank() }
         val effectiveAgentId = getEffectiveAgentId()
@@ -627,9 +645,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 // override, otherwise through the Primary backend. If no
                 // multi-backend config exists yet, fall back to the legacy
                 // OpenClaw HTTP settings below.
-                val backendText = trySendViaSelectedBackend(sessionId, text, effectiveAgentId)
+                val backendText = trySendViaSelectedBackend(request.sessionId, request.text, effectiveAgentId)
                 if (backendText != null) {
-                    chatRepository.addMessage(sessionId, backendText, isUser = false)
+                    chatRepository.addMessage(request.sessionId, backendText, isUser = false)
+                    if (request.autoTitleAfterResponse) {
+                        scheduleSessionTitleUpdate(request.sessionId, request.text, backendText)
+                    }
                     viewModelScope.launch {
                         stopThinkingSound()
                         _uiState.update { it.copy(isThinking = false) }
@@ -640,18 +661,18 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
                 val result = apiClient.sendMessage(
                     httpUrl = httpUrl,
-                    message = text,
-                    sessionId = sessionId,
+                    message = request.text,
+                    sessionId = request.sessionId,
                     authToken = authToken,
                     agentId = effectiveAgentId,
                     modelName = resolveSelectedOpenClawModel(),
-                    attachments = attachments.map { Pair(it.mimeType, it.base64) }
+                    attachments = request.attachments.map { Pair(it.mimeType, it.base64) }
                 )
 
                 result.fold(
                     onSuccess = { response ->
                         val responseText = response.getResponseText() ?: "No response"
-                        chatRepository.addMessage(sessionId, responseText, isUser = false)
+                        chatRepository.addMessage(request.sessionId, responseText, isUser = false)
 
                         viewModelScope.launch {
                             stopThinkingSound()
@@ -688,6 +709,20 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 delay(500)
                 startListening()
             }
+        }
+    }
+
+    private fun scheduleSessionTitleUpdate(sessionId: String, userText: String, assistantText: String) {
+        val previous = titleGenerationJob
+        val context = getApplication<Application>().applicationContext
+        titleGenerationJob = chatRepository.applicationScope.launch {
+            previous?.join()
+            val currentTitle = chatRepository.getSession(sessionId)?.title ?: return@launch
+            val newTitle = com.yeongdolee.omjphone.service.VoiceSessionTitle.generate(
+                context,
+                com.yeongdolee.omjphone.service.VoiceSessionExchange(currentTitle, userText, assistantText),
+            ) ?: return@launch
+            chatRepository.renameSessionIfCurrent(sessionId, currentTitle, newTitle)
         }
     }
 

@@ -90,6 +90,7 @@ class OpenClawSession(
     private var scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var initialFillerPhraseJob: Job? = null
     private var auxiliarySpeechJob: Job? = null
+    private var titleGenerationJob: Job? = null
     @Volatile private var ignoreNextTtsStop = false
     private val interruptReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -572,10 +573,9 @@ class OpenClawSession(
                 errorMessage.value = context.getString(R.string.wakeword_requires_connection_error)
                 return@launch
             }
-            if (!isGatewayPrimary()) {
-                currentSessionId?.let { sessionId ->
-                    chatRepository.addMessage(sessionId, message, isUser = true)
-                }
+            val localSessionId = currentSessionId.takeIf { !isGatewayPrimary() }
+            localSessionId?.let { sessionId ->
+                chatRepository.addMessage(sessionId, message, isUser = true)
             }
             val primaryReply = try {
                 com.yeongdolee.omjphone.backend.PrimaryBackendDispatcher.send(
@@ -604,7 +604,7 @@ class OpenClawSession(
             val text = primaryReply.text
             if (text.isNotBlank()) {
                 displayText.value = text
-                handleResponseReceived(text)
+                handleResponseReceived(text, message, localSessionId, agentId)
             } else {
                 cancelInitialFillerPhrase()
                 stopThinkingSound()
@@ -703,16 +703,20 @@ class OpenClawSession(
         auxiliarySpeechJob = playbackJob
     }
 
-    private suspend fun handleResponseReceived(responseText: String) {
+    private suspend fun handleResponseReceived(
+        responseText: String,
+        userText: String,
+        sessionId: String?,
+        agentId: String?,
+    ) {
         cancelInitialFillerPhrase()
         cancelWaitPhraseTimer()
         stopAuxiliarySpeech()
 
         // A Primary Gateway owns history; other Primary backends use the local chat DB.
-        if (!isGatewayPrimary()) {
-            currentSessionId?.let { sessionId ->
-                chatRepository.addMessage(sessionId, responseText, isUser = false)
-            }
+        if (sessionId != null) {
+            chatRepository.addMessage(sessionId, responseText, isUser = false)
+            scheduleVoiceSessionTitle(sessionId, userText, responseText, agentId)
         }
 
         if (settings.ttsEnabled) {
@@ -727,6 +731,24 @@ class OpenClawSession(
             // TTS disabled & continuous conversation OFF: Return to IDLE
             currentState.value = AssistantState.IDLE
             SessionForegroundService.stop(context)
+        }
+    }
+
+    private fun scheduleVoiceSessionTitle(
+        sessionId: String,
+        userText: String,
+        assistantText: String,
+        agentId: String?,
+    ) {
+        val previous = titleGenerationJob
+        titleGenerationJob = chatRepository.applicationScope.launch {
+            previous?.join()
+            val currentTitle = chatRepository.getSession(sessionId)?.title ?: return@launch
+            val newTitle = com.yeongdolee.omjphone.service.VoiceSessionTitle.generate(
+                context,
+                VoiceSessionExchange(currentTitle, userText, assistantText, agentId),
+            ) ?: return@launch
+            chatRepository.renameSessionIfCurrent(sessionId, currentTitle, newTitle)
         }
     }
 

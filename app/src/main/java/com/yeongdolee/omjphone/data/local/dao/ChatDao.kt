@@ -48,6 +48,9 @@ interface ChatDao {
     @Query("UPDATE sessions SET title = :title WHERE id = :sessionId")
     suspend fun updateSessionTitle(sessionId: String, title: String)
 
+    @Query("UPDATE sessions SET title = :newTitle WHERE id = :sessionId AND title = :expectedTitle")
+    suspend fun updateSessionTitleIfCurrent(sessionId: String, expectedTitle: String, newTitle: String): Int
+
     // Messages
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMessage(message: MessageEntity)
